@@ -64,4 +64,4 @@ tasks:
       - darwin/icons.icns
     dir: build
     cmds:
-      - wails3 generate icons -input appicon.png -macfilename darwin/icons.icns
+      - wails3 generate icons -input appicon.png -macfilename darwin/icons.icns -windowsfilename ""

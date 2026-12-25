@@ -86,6 +86,8 @@ sudo install -m 755 omaclip /usr/local/bin/omaclip
 
 #### macOS
 
+Requires macOS 13 Ventura or later.
+
 No extra dependencies needed, macOS already ships with WebKit.
 
 ```bash
@@ -205,6 +207,12 @@ And on `davel`:
 omaclip --sync-server-port=36742 \
   --peers-list=alice@100.104.105.106:36742
 ```
+
+### System tray
+
+The tray is off by default. Run `omaclip --tray-enable` to keep Omaclip running
+when you close the window. Add `--tray-start-hidden` to start in the tray.
+Choose **Quit Omaclip** from the tray menu to exit.
 
 ## Firewall configuration
 

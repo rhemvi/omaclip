@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/rhemvi/omaclip/app"
+	"github.com/rhemvi/omaclip/business/tray"
 	"github.com/rhemvi/omaclip/foundation/logger"
 	"github.com/rhemvi/omaclip/foundation/vcs"
 
@@ -21,6 +22,9 @@ import (
 //go:embed all:frontend/dist
 var assets embed.FS
 
+//go:embed build/appicon.png
+var trayIcon []byte
+
 const appVersion = "0.10.0"
 
 type appConfig struct {
@@ -28,6 +32,7 @@ type appConfig struct {
 	ConfigPath     string `conf:"help:path to the omaclip config file (default: $HOME/.config/omaclip/config.json)"`
 	CopyHook       string `conf:"help:shell command to run after an item is copied from Omaclip"`
 	Debug          bool   `conf:"default:false,help:enable debug log level"`
+	Tray           tray.Config
 	Clipboard      struct {
 		MaxHistory       int           `conf:"default:50,help:maximum number of clipboard entries to keep in history"`
 		MaxPinned        int           `conf:"default:3,help:maximum number of clipboard items that can be pinned at the top of the list"`
@@ -85,6 +90,11 @@ func run() error {
 	}
 	log.Info("application configuration", "config", cfgStr)
 
+	trayEnabled, startHidden := cfg.Tray.Resolve()
+	if cfg.Tray.Enable && !trayEnabled {
+		log.Warn("system tray unavailable, using normal window behavior")
+	}
+
 	wailsApp := application.New(application.Options{
 		Name:        "omaclip",
 		Description: "A clipboard manager with local network sync",
@@ -92,7 +102,7 @@ func run() error {
 			Handler: application.AssetFileServerFS(assets),
 		},
 		Mac: application.MacOptions{
-			ApplicationShouldTerminateAfterLastWindowClosed: true,
+			ApplicationShouldTerminateAfterLastWindowClosed: !trayEnabled,
 		},
 	})
 
@@ -115,8 +125,9 @@ func run() error {
 	})
 
 	wailsApp.RegisterService(application.NewService(service))
-	wailsApp.Window.NewWithOptions(application.WebviewWindowOptions{
+	window := wailsApp.Window.NewWithOptions(application.WebviewWindowOptions{
 		Name:             "main",
+		Hidden:           startHidden,
 		Title:            "omaclip",
 		Width:            1024,
 		Height:           768,
@@ -126,6 +137,10 @@ func run() error {
 			WebviewGpuPolicy: application.WebviewGpuPolicyNever,
 		},
 	})
+
+	if trayEnabled {
+		tray.Setup(wailsApp, window, trayIcon)
+	}
 
 	if err := wailsApp.Run(); err != nil {
 		return err
