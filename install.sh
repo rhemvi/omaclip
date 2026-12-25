@@ -4,8 +4,9 @@ set -euo pipefail
 REPO="rhemvi/omaclip"
 BINARY="omaclip"
 INSTALL_DIR="/usr/local/bin"
-DESKTOP_DIR="${HOME}/.local/share/applications"
-ICON_DIR="${HOME}/.local/share/icons"
+DATA_DIR="${XDG_DATA_HOME:-${HOME}/.local/share}"
+DESKTOP_DIR="${DATA_DIR}/applications"
+ICON_DIR="${DATA_DIR}/icons/hicolor/512x512/apps"
 ICON_URL="https://github.com/${REPO}/releases/latest/download/appicon.png"
 
 # Detect OS
@@ -100,15 +101,19 @@ ASSET_NAME="${BINARY}-${OS}-${ARCH}"
 DOWNLOAD_URL="https://github.com/${REPO}/releases/latest/download/${ASSET_NAME}"
 TMP_FILE="$(mktemp)"
 
+download() {
+  if command -v curl &>/dev/null; then
+    curl -fsSL "$1" -o "$2"
+  elif command -v wget &>/dev/null; then
+    wget -qO "$2" "$1"
+  else
+    echo "Neither curl nor wget found. Please install one and retry."
+    exit 1
+  fi
+}
+
 echo "Downloading ${ASSET_NAME}..."
-if command -v curl &>/dev/null; then
-  curl -fsSL "${DOWNLOAD_URL}" -o "${TMP_FILE}"
-elif command -v wget &>/dev/null; then
-  wget -qO "${TMP_FILE}" "${DOWNLOAD_URL}"
-else
-  echo "Neither curl nor wget found. Please install one and retry."
-  exit 1
-fi
+download "${DOWNLOAD_URL}" "${TMP_FILE}"
 
 chmod +x "${TMP_FILE}"
 echo "Installing to ${INSTALL_DIR}/${BINARY}..."
@@ -118,10 +123,21 @@ sudo mv "${TMP_FILE}" "${INSTALL_DIR}/${BINARY}"
 install_desktop_linux() {
   mkdir -p "${ICON_DIR}"
   echo "Downloading icon..."
-  if command -v curl &>/dev/null; then
-    curl -fsSL "${ICON_URL}" -o "${ICON_DIR}/omaclip.png"
-  elif command -v wget &>/dev/null; then
-    wget -qO "${ICON_DIR}/omaclip.png" "${ICON_URL}"
+  download "${ICON_URL}" "${ICON_DIR}/omaclip.png"
+
+  local icons="${HOME}/.config/omarchy/icons/papercraft"
+  if command -v omarchy &>/dev/null && [ "$(omarchy icons current)" = Papercraft ] &&
+     [ ! -e "${icons}/omaclip.svg" ] && [ ! -e "${icons}/omaclip.svg.tpl" ]; then
+    mkdir -p "${icons}"
+    local template
+    template="$(mktemp "${icons}/.omaclip.XXXXXX")"
+    if download "https://github.com/${REPO}/releases/latest/download/omaclip.svg.tpl" "${template}"; then
+      mv "${template}" "${icons}/omaclip.svg.tpl"
+      omarchy icons set Papercraft
+    else
+      rm -f "${template}"
+      echo "Using the standard Omaclip icon."
+    fi
   fi
 
   mkdir -p "${DESKTOP_DIR}"
@@ -130,7 +146,7 @@ install_desktop_linux() {
 Name=Omaclip
 Comment=Desktop clipboard manager with secure mesh sync
 Exec=${INSTALL_DIR}/${BINARY}
-Icon=${ICON_DIR}/omaclip.png
+Icon=omaclip
 Type=Application
 Categories=Utility;
 Terminal=false
