@@ -11,7 +11,7 @@ import (
 )
 
 // SetupThemedIconOmarchy prompts before installing the Papercraft launcher icon.
-func SetupThemedIconOmarchy(template []byte) error {
+func SetupThemedIconOmarchy(appName string, template []byte) error {
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return err
@@ -30,7 +30,7 @@ func SetupThemedIconOmarchy(template []byte) error {
 		for _, name := range []string{"omaclip.svg.tpl", "omaclip.svg"} {
 			path := filepath.Join(base, name)
 			if _, err := os.Lstat(path); err == nil {
-				fmt.Printf("Papercraft already has an Omaclip icon at %s. Nothing changed.\n", path)
+				fmt.Printf("Papercraft already has an %s icon at %s. Nothing changed.\n", appName, path)
 				return nil
 			} else if !errors.Is(err, os.ErrNotExist) {
 				return err
@@ -39,7 +39,7 @@ func SetupThemedIconOmarchy(template []byte) error {
 	}
 
 	path := filepath.Join(dir, "omaclip.svg.tpl")
-	fmt.Println("The Omaclip launcher icon will automatically match your Omarchy theme.")
+	fmt.Printf("The %s launcher icon will automatically match your Omarchy theme.\n", appName)
 	fmt.Printf("Template location: %s\n\n", path)
 	fmt.Print("Install the themed icon? [y/N] ")
 	input := bufio.NewScanner(os.Stdin)
@@ -77,6 +77,6 @@ func SetupThemedIconOmarchy(template []byte) error {
 	if err := exec.Command("omarchy", "icons", "set", "Papercraft").Run(); err != nil {
 		return fmt.Errorf("template installed but refresh failed; run 'omarchy icons set Papercraft': %w", err)
 	}
-	fmt.Println("Omaclip icon installed and Papercraft refreshed.")
+	fmt.Printf("%s icon installed and Papercraft refreshed.\n", appName)
 	return nil
 }

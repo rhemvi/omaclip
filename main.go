@@ -32,13 +32,15 @@ var trayMask []byte
 //go:embed build/omaclip.svg.tpl
 var papercraftIcon []byte
 
+const appName = "Omaclip"
+const appID = "omaclip"
 const appVersion = "0.10.0"
 
 type appConfig struct {
 	SetupThemedIconOmarchy bool   `conf:"help:prompt to install the Omarchy Papercraft launcher icon and exit"`
 	ThemeColorPath         string `conf:"help:full path to an Omarchy theme colors.toml file; when unset Omarchy 4 and 3 locations are detected automatically"`
 	ConfigPath             string `conf:"help:path to the omaclip config file (default: $HOME/.config/omaclip/config.json)"`
-	CopyHook               string `conf:"help:shell command to run after an item is copied from Omaclip"`
+	CopyHook               string `conf:"help:shell command to run after copying an item from history"`
 	Debug                  bool   `conf:"default:false,help:enable debug log level"`
 	Tray                   struct {
 		Enable      bool `conf:"default:false,help:enable the system tray and hide the window on close"`
@@ -90,7 +92,7 @@ func run() error {
 	}
 
 	if cfg.SetupThemedIconOmarchy {
-		return theme.SetupThemedIconOmarchy(papercraftIcon)
+		return theme.SetupThemedIconOmarchy(appName, papercraftIcon)
 	}
 
 	minLevel := slog.LevelInfo
@@ -111,7 +113,7 @@ func run() error {
 	}
 
 	wailsApp := application.New(application.Options{
-		Name:        "omaclip",
+		Name:        appID,
 		Description: "A clipboard manager with local network sync",
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),
@@ -143,7 +145,7 @@ func run() error {
 	window := wailsApp.Window.NewWithOptions(application.WebviewWindowOptions{
 		Name:             "main",
 		Hidden:           startHidden,
-		Title:            "omaclip",
+		Title:            appID,
 		Width:            1024,
 		Height:           768,
 		BackgroundColour: application.NewRGB(26, 27, 38),
@@ -154,7 +156,7 @@ func run() error {
 	})
 
 	if trayEnabled {
-		service.OnForegroundChange = tray.Setup(wailsApp, window, appIcon, trayMask)
+		service.OnForegroundChange = tray.Setup(wailsApp, window, appName, appIcon, trayMask)
 	}
 
 	if err := wailsApp.Run(); err != nil {
