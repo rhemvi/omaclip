@@ -48,7 +48,7 @@ tasks:
     desc: Build the production application
     deps: [wails:install]
     cmds:
-      - wails3 build
+      - task: build
 
   app:dev:
     desc: Start the application in development mode
