@@ -43,9 +43,8 @@ func SetupThemedIconOmarchy() error {
 	}
 
 	path := filepath.Join(dir, "omaclip.svg.tpl")
-	fmt.Println("Omarchy will recolor the Omaclip launcher icon when your theme changes, even when Omaclip is closed.")
-	fmt.Printf("This installs the bundled Papercraft template at %s.\n", path)
-	fmt.Println("If Papercraft is active, its icons will be refreshed. Your icon set will not change.")
+	fmt.Println("The Omaclip launcher icon will automatically match your Omarchy theme.")
+	fmt.Printf("Template location: %s\n\n", path)
 	fmt.Print("Install the themed icon? [y/N] ")
 	input := bufio.NewScanner(os.Stdin)
 	input.Scan()
