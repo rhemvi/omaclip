@@ -129,10 +129,10 @@ func (a *App) ServiceStartup(ctx context.Context, _ application.ServiceOptions) 
 
 	if a.passphraseStore.Get() != "" && !a.cfg.DisableRemoteClipboards {
 		if err := a.startNetworking(); err != nil {
-			a.log.Error("failed to start networking", "error", err)
 			if errors.Is(err, fmdns.ErrInterfaceNotFound) {
 				return fmt.Errorf("the requested network interface is not available; pass a valid network interface or skip the flag to auto discover: %w", err)
 			}
+			a.log.Error("failed to start networking", "error", err)
 		}
 	}
 
