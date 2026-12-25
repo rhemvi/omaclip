@@ -82,10 +82,10 @@ tasks:
       - golangci-lint run {{if eq OS "linux"}}--build-tags gtk3{{end}} ./...
 
   aur:clean:
-    desc: Remove downloaded omaclip-linux binaries from build/aur
+    desc: Remove downloaded release sources from build/aur
     dir: build/aur
     cmds:
-      - rm -f omaclip-linux-*
+      - rm -f omaclip-linux-* omaclip-icon-*.png omaclip-LICENSE-*
 
   aur:checksums:
     desc: Regenerate checksums and .SRCINFO for the AUR omaclip-bin package

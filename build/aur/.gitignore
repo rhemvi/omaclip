@@ -3,5 +3,7 @@ pkg/
 *.pkg.tar.zst
 *.tar.gz
 omaclip-linux-*
+omaclip-icon-*.png
+omaclip-LICENSE-*
 appicon.png
 LICENSE
