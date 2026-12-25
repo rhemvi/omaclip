@@ -122,6 +122,9 @@ func run() error {
 		Height:           768,
 		BackgroundColour: application.NewRGB(26, 27, 38),
 		URL:              "/",
+		Linux: application.LinuxWindow{
+			WebviewGpuPolicy: application.WebviewGpuPolicyNever,
+		},
 	})
 
 	if err := wailsApp.Run(); err != nil {

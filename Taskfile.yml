@@ -3,7 +3,8 @@ version: "3"
 vars:
   APP_NAME: omaclip
   BIN_DIR: build/bin
-  WAILS_VERSION: v3.0.0
+  WAILS_VERSION: v3.2.0
+  GTK_FLAGS: '{{if eq OS "linux"}}-tags gtk3{{end}}'
   GOOS: '{{.GOOS | default OS}}'
 
 includes:
@@ -33,13 +34,15 @@ tasks:
     desc: Install the pinned Wails CLI version
     internal: true
     cmds:
-      - go install github.com/wailsapp/wails/v3/cmd/wails3@{{.WAILS_VERSION}}
+      - go install {{.GTK_FLAGS}} github.com/wailsapp/wails/v3/cmd/wails3@{{.WAILS_VERSION}}
 
   frontend:build:
     desc: Build the Vue frontend and regenerate Wails bindings
     deps: [wails:install]
     cmds:
       - task: common:build:frontend
+        vars:
+          BUILD_FLAGS: '{{.GTK_FLAGS}}'
 
   app:build:
     desc: Build the production application
@@ -56,7 +59,7 @@ tasks:
   test:
     desc: Run all Go tests
     cmds:
-      - go test ./...
+      - go test {{.GTK_FLAGS}} ./...
 
   golangci-lint:install:
     desc: Install the pinned golangci-lint version when it is missing or outdated
@@ -72,7 +75,7 @@ tasks:
     desc: Run golangci-lint
     deps: [golangci-lint:install]
     cmds:
-      - golangci-lint run ./...
+      - golangci-lint run {{if eq OS "linux"}}--build-tags gtk3{{end}} ./...
 
   aur:clean:
     desc: Remove downloaded omaclip-linux binaries from build/aur

@@ -57,12 +57,12 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            libgtk-4-dev \
-            libwebkitgtk-6.0-dev \
+            libgtk-3-dev \
+            libwebkit2gtk-4.1-dev \
             pkg-config
 
       - name: Test
-        run: go test ./...
+        run: go test -tags gtk3 ./...
 
   lint:
     runs-on: ubuntu-latest
@@ -78,17 +78,17 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            libgtk-4-dev \
-            libwebkitgtk-6.0-dev \
+            libgtk-3-dev \
+            libwebkit2gtk-4.1-dev \
             pkg-config
 
       - name: golangci-lint
         uses: golangci/golangci-lint-action@v9.3.0
         with:
           version: v2.12.2
+          args: --build-tags gtk3
 
   build-amd64:
-    if: github.event_name == 'schedule'
     needs: [format, tidy, test, lint]
     runs-on: ubuntu-latest
     steps:
@@ -110,16 +110,22 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            libgtk-4-dev \
-            libwebkitgtk-6.0-dev \
+            libgtk-3-dev \
+            libwebkit2gtk-4.1-dev \
             pkg-config
 
       - name: Install Wails CLI
-        run: go install github.com/wailsapp/wails/v3/cmd/wails3@$(go list -m github.com/wailsapp/wails/v3 | cut -d' ' -f2)
+        run: go install -tags gtk3 github.com/wailsapp/wails/v3/cmd/wails3@$(go list -m github.com/wailsapp/wails/v3 | cut -d' ' -f2)
 
       - name: Build
         run: |
           wails3 task linux:build ARCH=amd64
+
+      - name: Check Linux UI dependencies
+        run: |
+          libs="$(readelf -d build/bin/omaclip)"
+          grep -F '[libgtk-3.so.0]' <<< "$libs"
+          grep -F '[libwebkit2gtk-4.1.so.0]' <<< "$libs"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v7

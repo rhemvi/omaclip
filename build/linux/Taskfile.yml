@@ -10,9 +10,10 @@ tasks:
       - common:go:mod:tidy
       - task: common:build:frontend
         vars:
-          BUILD_FLAGS: '{{if eq .DEV "true"}}{{else}}-tags production{{end}}'
+          BUILD_FLAGS: '{{.BUILD_FLAGS}}'
           DEV: '{{.DEV}}'
     vars:
+      BUILD_FLAGS: '-tags gtk3{{if ne .DEV "true"}},production{{end}}'
       REVISION:
         sh: git rev-parse --short HEAD
       MODIFIED:
@@ -22,7 +23,8 @@ tasks:
       - mkdir -p {{.BIN_DIR}}
       - >-
         go build
-        {{if eq .DEV "true"}}-gcflags=all="-l"{{else}}-tags production -trimpath{{end}}
+        {{.BUILD_FLAGS}}
+        {{if eq .DEV "true"}}-gcflags=all="-l"{{else}}-trimpath{{end}}
         -buildvcs=false
         -ldflags="-w -s -X github.com/rhemvi/omaclip/foundation/vcs.Revision={{.REVISION}} -X github.com/rhemvi/omaclip/foundation/vcs.Modified={{.MODIFIED}}"
         -o {{.OUTPUT}}
