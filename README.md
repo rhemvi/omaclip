@@ -86,6 +86,8 @@ sudo install -m 755 omaclip /usr/local/bin/omaclip
 
 #### macOS
 
+Requires macOS 13 Ventura or later.
+
 No extra dependencies needed, macOS already ships with WebKit.
 
 ```bash
