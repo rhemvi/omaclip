@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"sync"
 	"time"
 
 	"github.com/rhemvi/omaclip/app/handlers"
@@ -58,12 +59,15 @@ type peersProvider interface {
 
 // App is the Wails service. It owns startup/shutdown and delegates to business packages.
 type App struct {
+	OnForegroundChange func(string)
+
 	wailsApp        *application.App
 	ctx             context.Context
 	log             *slog.Logger
 	cfg             Config
 	monitor         *clipboard.Monitor
 	copyHook        copyhook.Runner
+	themeMu         sync.Mutex
 	colors          theme.ThemeColors
 	syncServer      *bsync.Server
 	discoverer      *fmdns.Discoverer
@@ -101,14 +105,10 @@ func (a *App) ServiceStartup(ctx context.Context, _ application.ServiceOptions) 
 		if err != nil {
 			a.log.Warn("could not load theme", "error", err)
 		} else {
-			a.colors = colors
-			a.wailsApp.Event.Emit("theme:loaded", colors)
+			a.applyTheme(colors)
 		}
 
-		w := theme.NewWatcher(themeColorPath, func(c theme.ThemeColors) {
-			a.colors = c
-			a.wailsApp.Event.Emit("theme:loaded", c)
-		})
+		w := theme.NewWatcher(themeColorPath, a.applyTheme)
 		if err := w.Start(ctx); err != nil {
 			a.log.Warn("could not watch theme file", "error", err)
 		}
@@ -210,8 +210,22 @@ func (a *App) CopyRemoteImage(imageDataBase64 string, mimeType string) error {
 	return nil
 }
 
+func (a *App) applyTheme(colors theme.ThemeColors) {
+	a.themeMu.Lock()
+	previous := a.colors.Foreground
+	a.colors = colors
+	a.themeMu.Unlock()
+
+	if a.OnForegroundChange != nil && previous != colors.Foreground {
+		a.OnForegroundChange(colors.Foreground)
+	}
+	a.wailsApp.Event.Emit("theme:loaded", colors)
+}
+
 // GetTheme returns the currently loaded theme colors.
 func (a *App) GetTheme() theme.ThemeColors {
+	a.themeMu.Lock()
+	defer a.themeMu.Unlock()
 	return a.colors
 }
 

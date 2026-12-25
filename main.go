@@ -148,7 +148,7 @@ func run() error {
 	})
 
 	if trayEnabled {
-		tray.Setup(wailsApp, window, trayIcon)
+		service.OnForegroundChange = tray.Setup(wailsApp, window, trayIcon)
 	}
 
 	if err := wailsApp.Run(); err != nil {

@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Added an optional system tray with hide-on-close, start-hidden, and menu actions to show, hide, or quit Omaclip.
+- Added an optional system tray with hide-on-close, start-hidden, and menu actions to show, hide, or quit Omaclip. Its icon follows the Omarchy theme's foreground color.
 
 ### Changed
 

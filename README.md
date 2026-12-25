@@ -227,6 +227,9 @@ The tray is off by default. Run `omaclip --tray-enable` to keep Omaclip running
 when you close the window. Add `--tray-start-hidden` to start in the tray.
 Choose **Quit Omaclip** from the tray menu to exit.
 
+On Omarchy, the tray icon follows your theme's foreground color automatically.
+The launcher icon setup is not required.
+
 ## Firewall configuration
 
 If a firewall is enabled, allow mDNS discovery and Omaclip's HTTPS sync traffic

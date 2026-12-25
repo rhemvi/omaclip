@@ -42,8 +42,8 @@ func available() bool {
 	return err == nil && host.Value() == true
 }
 
-// Setup adds the tray menu and hides the main window on close.
-func Setup(app *application.App, window *application.WebviewWindow, icon []byte) {
+// Setup installs the tray and returns a callback for theme foreground changes.
+func Setup(app *application.App, window *application.WebviewWindow, icon []byte) func(string) {
 	show := func() {
 		window.Show()
 		if window.IsMinimised() {
@@ -65,7 +65,11 @@ func Setup(app *application.App, window *application.WebviewWindow, icon []byte)
 
 	tray := app.SystemTray.New()
 	tray.SetIcon(icon)
-	tray.SetTooltip("Omaclip")
+	if runtime.GOOS == "linux" {
+		tray.SetLabel("Omaclip")
+	} else {
+		tray.SetTooltip("Omaclip")
+	}
 	tray.SetMenu(menu)
 	tray.OnClick(func() {
 		if window.IsVisible() && !window.IsMinimised() {
@@ -74,4 +78,5 @@ func Setup(app *application.App, window *application.WebviewWindow, icon []byte)
 		}
 		show()
 	})
+	return iconUpdater(icon, func(data []byte) { tray.SetIcon(data) })
 }
