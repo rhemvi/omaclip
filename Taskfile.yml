@@ -65,7 +65,8 @@ tasks:
     desc: Install the pinned golangci-lint version when it is missing or outdated
     internal: true
     vars:
-      GOLANGCI_LINT_VERSION: v2.12.2
+      # This revision includes x/tools v0.54.0 for Go 1.28 export data.
+      GOLANGCI_LINT_VERSION: v2.16.1-0.20261222221013-a37ed4eea9f3
     status:
       - test "v$(golangci-lint version --short)" = "{{.GOLANGCI_LINT_VERSION}}"
     cmds:

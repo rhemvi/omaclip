@@ -17,7 +17,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v6
         with:
-          go-version: "1.26"
+          go-version: "1.28.0-rc.1"
 
       - name: Check Go formatting
         run: |
@@ -36,7 +36,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v6
         with:
-          go-version: "1.26"
+          go-version: "1.28.0-rc.1"
 
       - name: Check Go modules are tidy
         run: |
@@ -51,7 +51,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v6
         with:
-          go-version: "1.26"
+          go-version: "1.28.0-rc.1"
 
       - name: Install Linux dependencies
         run: |
@@ -72,7 +72,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v6
         with:
-          go-version: "1.26"
+          go-version: "1.28.0-rc.1"
 
       - name: Install Linux dependencies
         run: |
@@ -85,7 +85,8 @@ jobs:
       - name: golangci-lint
         uses: golangci/golangci-lint-action@v9.3.0
         with:
-          version: v2.12.2
+          version: v2.16.1-0.20261222221013-a37ed4eea9f3
+          install-mode: goinstall
           args: --build-tags gtk3
 
   build-amd64:
@@ -97,7 +98,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v6
         with:
-          go-version: "1.26"
+          go-version: "1.28.0-rc.1"
 
       - name: Set up Node
         uses: actions/setup-node@v6
