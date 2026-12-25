@@ -4,3 +4,4 @@ node_modules
 frontend/bindings/
 frontend/dist/*
 !frontend/dist/.gitkeep
+build/darwin/icons.icns
