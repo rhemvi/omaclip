@@ -121,11 +121,11 @@ monitoring and any enabled sync running in the background.
 To launch directly into the tray, use both options together.
 
 ```sh
-omaclip --tray-enable --start-hidden
+omaclip --tray-enable --tray-start-hidden
 ```
 
 The equivalent environment variables are `OMACLIP_TRAY_ENABLE=true` and
-`OMACLIP_START_HIDDEN=true`. Both default to false. Start hidden only takes
+`OMACLIP_TRAY_START_HIDDEN=true`. Both default to false. Start hidden only takes
 effect with the tray enabled.
 
 Click the icon to toggle the window on desktops that support direct clicks.

@@ -87,7 +87,7 @@ All configurable via environment variables (`OMACLIP_<FLAG>`) or command-line ar
 | Flag | Default | Description |
 |------|---------|-------------|
 | `OMACLIP_TRAY_ENABLE` | `false` | Enable the system tray and hide on close |
-| `OMACLIP_START_HIDDEN` | `false` | Start hidden when the tray is enabled and available |
+| `OMACLIP_TRAY_START_HIDDEN` | `false` | Start hidden when the tray is enabled and available |
 | `OMACLIP_DEBUG` | `false` | Enable debug-level logging |
 | `OMACLIP_CLIPBOARD_MAX_HISTORY` | `50` | Max local clipboard entries |
 | `OMACLIP_CLIPBOARD_MAX_PINNED` | `3` | Max number of clipboard items that can be pinned at the top of the list |
