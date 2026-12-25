@@ -14,19 +14,23 @@ includes:
 
 tasks:
   default:
+    desc: Start Omaclip in development mode via app:dev
     cmds:
       - task: app:dev
     silent: true
 
   build:
+    desc: Build Omaclip for the target platform
     cmds:
       - task: "{{.GOOS}}:build"
 
   package:
+    desc: Build the Linux binary or macOS app bundle
     cmds:
       - task: "{{.GOOS}}:package"
 
   run:
+    desc: Run the existing Omaclip build for the target platform
     cmds:
       - task: "{{.GOOS}}:run"
 
