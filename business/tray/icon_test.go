@@ -4,13 +4,18 @@ import (
 	"bytes"
 	"image/color"
 	"image/png"
+	"os"
 	"testing"
 )
 
 func TestIconThemeChanges(t *testing.T) {
+	maskPNG, err := os.ReadFile("../../build/trayicon.png")
+	if err != nil {
+		t.Fatal(err)
+	}
 	fallback := []byte("full-color icon")
 	var data []byte
-	update := iconUpdater(fallback, func(icon []byte) { data = icon })
+	update := iconUpdater(fallback, maskPNG, func(icon []byte) { data = icon })
 	for _, tc := range []struct {
 		foreground string
 		want       color.NRGBA

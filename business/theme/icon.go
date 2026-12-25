@@ -2,7 +2,6 @@ package theme
 
 import (
 	"bufio"
-	_ "embed"
 	"errors"
 	"fmt"
 	"os"
@@ -11,11 +10,8 @@ import (
 	"strings"
 )
 
-//go:embed omaclip.svg.tpl
-var papercraftIcon []byte
-
 // SetupThemedIconOmarchy prompts before installing the Papercraft launcher icon.
-func SetupThemedIconOmarchy() error {
+func SetupThemedIconOmarchy(template []byte) error {
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return err
@@ -68,7 +64,7 @@ func SetupThemedIconOmarchy() error {
 	if err != nil {
 		return err
 	}
-	_, writeErr := file.Write(papercraftIcon)
+	_, writeErr := file.Write(template)
 	if err := errors.Join(writeErr, file.Close()); err != nil {
 		os.Remove(path)
 		return err

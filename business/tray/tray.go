@@ -43,7 +43,7 @@ func available() bool {
 }
 
 // Setup installs the tray and returns a callback for theme foreground changes.
-func Setup(app *application.App, window *application.WebviewWindow, icon []byte) func(string) {
+func Setup(app *application.App, window *application.WebviewWindow, fallback, maskPNG []byte) func(string) {
 	show := func() {
 		window.Show()
 		if window.IsMinimised() {
@@ -64,7 +64,7 @@ func Setup(app *application.App, window *application.WebviewWindow, icon []byte)
 	menu.Add("Quit Omaclip").OnClick(func(*application.Context) { app.Quit() })
 
 	tray := app.SystemTray.New()
-	tray.SetIcon(icon)
+	tray.SetIcon(fallback)
 	if runtime.GOOS == "linux" {
 		tray.SetLabel("Omaclip")
 	} else {
@@ -78,5 +78,5 @@ func Setup(app *application.App, window *application.WebviewWindow, icon []byte)
 		}
 		show()
 	})
-	return iconUpdater(icon, func(data []byte) { tray.SetIcon(data) })
+	return iconUpdater(fallback, maskPNG, func(data []byte) { tray.SetIcon(data) })
 }

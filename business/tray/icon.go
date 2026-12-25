@@ -2,7 +2,6 @@ package tray
 
 import (
 	"bytes"
-	_ "embed"
 	"encoding/hex"
 	"image"
 	"image/color"
@@ -11,12 +10,9 @@ import (
 	"log/slog"
 )
 
-//go:embed clipboard.png
-var clipboardPNG []byte
-
 // iconUpdater uses the clipboard's alpha channel so antialiased edges survive recoloring.
-func iconUpdater(fallback []byte, setIcon func([]byte)) func(string) {
-	mask, err := png.Decode(bytes.NewReader(clipboardPNG))
+func iconUpdater(fallback, maskPNG []byte, setIcon func([]byte)) func(string) {
+	mask, err := png.Decode(bytes.NewReader(maskPNG))
 	if err != nil {
 		slog.Error("could not decode tray icon", "error", err)
 		return nil

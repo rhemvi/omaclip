@@ -24,7 +24,13 @@ import (
 var assets embed.FS
 
 //go:embed build/appicon.png
-var trayIcon []byte
+var appIcon []byte
+
+//go:embed build/trayicon.png
+var trayMask []byte
+
+//go:embed build/omaclip.svg.tpl
+var papercraftIcon []byte
 
 const appVersion = "0.10.0"
 
@@ -84,7 +90,7 @@ func run() error {
 	}
 
 	if cfg.SetupThemedIconOmarchy {
-		return theme.SetupThemedIconOmarchy()
+		return theme.SetupThemedIconOmarchy(papercraftIcon)
 	}
 
 	minLevel := slog.LevelInfo
@@ -148,7 +154,7 @@ func run() error {
 	})
 
 	if trayEnabled {
-		service.OnForegroundChange = tray.Setup(wailsApp, window, trayIcon)
+		service.OnForegroundChange = tray.Setup(wailsApp, window, appIcon, trayMask)
 	}
 
 	if err := wailsApp.Run(); err != nil {
