@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/rhemvi/omaclip/app"
+	"github.com/rhemvi/omaclip/business/theme"
 	"github.com/rhemvi/omaclip/foundation/logger"
 	"github.com/rhemvi/omaclip/foundation/vcs"
 
@@ -75,7 +76,7 @@ func run() error {
 	}
 
 	if cfg.SetupThemedIconOmarchy {
-		return setupThemedIconOmarchy()
+		return theme.SetupThemedIconOmarchy()
 	}
 
 	minLevel := slog.LevelInfo

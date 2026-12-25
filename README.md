@@ -111,10 +111,6 @@ The command asks before installing the bundled template at
 `~/.config/omarchy/icons/papercraft/omaclip.svg.tpl`. Press Enter to cancel.
 It preserves existing icons and exits without launching the app.
 
-If **Papercraft** is active, the command refreshes it immediately. Otherwise,
-your current icon set stays selected. Whenever you use Papercraft, Omarchy
-recolors the icon on theme changes even when Omaclip is closed.
-
 ## Omarchy shell plugin
 
 Omarchy users can install the [Omarchy Omaclip QML plugin](https://github.com/rhemvi/omarchy-omaclip)
