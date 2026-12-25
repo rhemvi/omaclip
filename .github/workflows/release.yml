@@ -200,4 +200,3 @@ jobs:
             dist/out/omaclip-darwin-amd64.zip
             dist/out/omaclip-darwin-arm64.zip
             build/appicon.png
-            build/linux/omaclip.svg.tpl

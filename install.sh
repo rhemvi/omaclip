@@ -125,21 +125,6 @@ install_desktop_linux() {
   echo "Downloading icon..."
   download "${ICON_URL}" "${ICON_DIR}/omaclip.png"
 
-  local icons="${HOME}/.config/omarchy/icons/papercraft"
-  if command -v omarchy &>/dev/null && [ "$(omarchy icons current)" = Papercraft ] &&
-     [ ! -e "${icons}/omaclip.svg" ] && [ ! -e "${icons}/omaclip.svg.tpl" ]; then
-    mkdir -p "${icons}"
-    local template
-    template="$(mktemp "${icons}/.omaclip.XXXXXX")"
-    if download "https://github.com/${REPO}/releases/latest/download/omaclip.svg.tpl" "${template}"; then
-      mv "${template}" "${icons}/omaclip.svg.tpl"
-      omarchy icons set Papercraft
-    else
-      rm -f "${template}"
-      echo "Using the standard Omaclip icon."
-    fi
-  fi
-
   mkdir -p "${DESKTOP_DIR}"
   cat > "${DESKTOP_DIR}/omaclip.desktop" <<EOF
 [Desktop Entry]

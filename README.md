@@ -100,20 +100,20 @@ sudo install -m 755 omaclip /usr/local/bin/omaclip
 
 ## Omarchy launcher icon
 
-With the **Papercraft** icon set, Omarchy recolors the clipboard and paste key
-whenever you switch themes, even when Omaclip is closed. The install script
-adds the template if Papercraft is active and you haven't customized the icon.
-
-For AUR installs, add the template once while using Papercraft:
+To make the launcher icon follow your Omarchy theme, run this once as your
+regular user after installing Omaclip (including via the AUR):
 
 ```bash
-icons="$HOME/.config/omarchy/icons/papercraft"
-mkdir -p "$icons"
-curl -fsSL https://github.com/rhemvi/omaclip/releases/latest/download/omaclip.svg.tpl -o "$icons/omaclip.svg.tpl" &&
-  omarchy icons set Papercraft
+omaclip --setup-themed-icon-omarchy
 ```
 
-Other icon sets use their own Omaclip icon or the bundled full-color icon.
+The command asks before installing the bundled template at
+`~/.config/omarchy/icons/papercraft/omaclip.svg.tpl`. Press Enter to cancel.
+It preserves existing icons and exits without launching the app.
+
+If **Papercraft** is active, the command refreshes it immediately. Otherwise,
+your current icon set stays selected. Whenever you use Papercraft, Omarchy
+recolors the icon on theme changes even when Omaclip is closed.
 
 ## Omarchy shell plugin
 

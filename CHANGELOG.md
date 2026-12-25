@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Redesigned the app icon as a clipboard with a paste key and added a theme-aware launcher icon for Omarchy's Papercraft set.
+- Redesigned the app icon as a clipboard with a paste key. Run `omaclip --setup-themed-icon-omarchy` to enable theme colors with Omarchy's Papercraft icon set.
 - Updated the macOS ARM64 release build to use GitHub's `macos-latest` runner instead of the retired macOS 14 image.
 - Migrated the desktop application, generated bindings, events, and build tooling from Wails v2 to Wails v3.2.0.
 - Kept GTK 3 and WebKit2GTK 4.1 for Linux builds and packages.
