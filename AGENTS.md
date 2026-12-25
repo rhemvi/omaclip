@@ -72,6 +72,7 @@ A Wails desktop clipboard manager that tracks clipboard history and syncs across
 - `business/passphrase/` — thread-safe passphrase store + validation
 - `business/sync/` — HTTPS server wrapper
 - `business/peersclipsync/` — periodic fetcher of remote peer clipboards
+- `business/tray/` — system tray availability, menu actions, and window visibility
 - `business/theme/` — Omarchy theme loader and file watcher
 - `foundation/clipboard/` — platform clipboard backends (Wayland + Wails runtime)
 - `foundation/config/` — JSON config file read/write

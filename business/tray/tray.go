@@ -1,8 +1,8 @@
-package main
+// Package tray manages the optional Omaclip system tray.
+package tray
 
 import (
 	"context"
-	_ "embed"
 	"runtime"
 	"time"
 
@@ -11,16 +11,24 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/events"
 )
 
-//go:embed build/appicon.png
-var trayIcon []byte
+// Config controls tray integration and initial window visibility.
+type Config struct {
+	Enabled     bool
+	StartHidden bool
+}
 
-func (cfg appConfig) trayOptions(available func() bool) (enabled, hidden bool) {
-	enabled = cfg.TrayEnable && available()
+// Resolve keeps the window accessible when no tray host is available.
+func (cfg Config) Resolve() (enabled, hidden bool) {
+	return cfg.resolve(available)
+}
+
+func (cfg Config) resolve(available func() bool) (enabled, hidden bool) {
+	enabled = cfg.Enabled && available()
 	return enabled, enabled && cfg.StartHidden
 }
 
 // Check for a Linux tray host before hiding the only window.
-func trayAvailable() bool {
+func available() bool {
 	if runtime.GOOS != "linux" {
 		return true
 	}
@@ -40,7 +48,8 @@ func trayAvailable() bool {
 	return err == nil && host.Value() == true
 }
 
-func setupTray(app *application.App, window *application.WebviewWindow) {
+// Setup adds the tray menu and hides the main window on close.
+func Setup(app *application.App, window *application.WebviewWindow, icon []byte) {
 	show := func() {
 		window.Show()
 		if window.IsMinimised() {
@@ -61,7 +70,7 @@ func setupTray(app *application.App, window *application.WebviewWindow) {
 	menu.Add("Quit Omaclip").OnClick(func(*application.Context) { app.Quit() })
 
 	tray := app.SystemTray.New()
-	tray.SetIcon(trayIcon)
+	tray.SetIcon(icon)
 	tray.SetTooltip("Omaclip")
 	tray.SetMenu(menu)
 	tray.OnClick(func() {

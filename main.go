@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/rhemvi/omaclip/app"
+	"github.com/rhemvi/omaclip/business/tray"
 	"github.com/rhemvi/omaclip/foundation/logger"
 	"github.com/rhemvi/omaclip/foundation/vcs"
 
@@ -20,6 +21,9 @@ import (
 
 //go:embed all:frontend/dist
 var assets embed.FS
+
+//go:embed build/appicon.png
+var trayIcon []byte
 
 const appVersion = "0.10.0"
 
@@ -87,7 +91,7 @@ func run() error {
 	}
 	log.Info("application configuration", "config", cfgStr)
 
-	trayEnabled, startHidden := cfg.trayOptions(trayAvailable)
+	trayEnabled, startHidden := tray.Config{Enabled: cfg.TrayEnable, StartHidden: cfg.StartHidden}.Resolve()
 	if cfg.TrayEnable && !trayEnabled {
 		log.Warn("system tray unavailable, using normal window behavior")
 	}
@@ -136,7 +140,7 @@ func run() error {
 	})
 
 	if trayEnabled {
-		setupTray(wailsApp, window)
+		tray.Setup(wailsApp, window, trayIcon)
 	}
 
 	if err := wailsApp.Run(); err != nil {
