@@ -242,12 +242,16 @@ trusted LAN.
 
 ## Live Development
 
-To run in live development mode, run `wails dev` in the project directory.
+Builds use Go 1.27.5.
+
+On Linux, install the GTK 3 and WebKit2GTK 4.1 development packages. On Debian or Ubuntu, run
+`sudo apt install build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev`.
+The tasks select the Wails GTK 3 backend. For direct Go commands on Linux, use
+`go test -tags gtk3 ./...` and `go build -tags production,gtk3`.
+
+Run `task app:dev` in the project directory to install the pinned Wails CLI and start development mode.
 This will run a Vite development server that will provide very fast hot reload
-of your frontend changes. If you want to develop in a browser and have access
-to your Go methods, there is also a dev server that runs on
-<http://localhost:34115>. Connect to this in your browser, and you can call your
-Go code from devtools.
+of your frontend changes on Wails' managed development port (9245 by default).
 
 ## Building
 
@@ -255,6 +259,7 @@ To build a redistributable, production ready package, run:
 
 ```bash
 task app:build
+./build/bin/omaclip
 ```
 
 ## Known Limitations

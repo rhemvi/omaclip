@@ -14,7 +14,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v6
         with:
-          go-version: "1.26"
+          go-version: "1.27.5"
 
       - name: Set up Node
         uses: actions/setup-node@v6
@@ -22,9 +22,6 @@ jobs:
           node-version: "22"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-
-      - name: Install Wails CLI
-        run: go install github.com/wailsapp/wails/v2/cmd/wails@$(go list -m github.com/wailsapp/wails/v2 | cut -d' ' -f2)
 
       - name: Install Linux dependencies
         run: |
@@ -34,11 +31,12 @@ jobs:
             libwebkit2gtk-4.1-dev \
             pkg-config
 
+      - name: Install Wails CLI
+        run: go install -tags gtk3 github.com/wailsapp/wails/v3/cmd/wails3@$(go list -m github.com/wailsapp/wails/v3 | cut -d' ' -f2)
+
       - name: Build
         run: |
-          REVISION=$(git rev-parse --short HEAD)
-          MODIFIED=$(git diff --quiet && echo false || echo true)
-          wails build -tags webkit2_41 -platform linux/amd64 -ldflags "-X github.com/rhemvi/omaclip/foundation/vcs.Revision=${REVISION} -X github.com/rhemvi/omaclip/foundation/vcs.Modified=${MODIFIED}"
+          wails3 task linux:build ARCH=amd64
 
       - name: Upload artifact
         uses: actions/upload-artifact@v7
@@ -54,7 +52,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v6
         with:
-          go-version: "1.26"
+          go-version: "1.27.5"
 
       - name: Set up Node
         uses: actions/setup-node@v6
@@ -62,9 +60,6 @@ jobs:
           node-version: "22"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-
-      - name: Install Wails CLI
-        run: go install github.com/wailsapp/wails/v2/cmd/wails@$(go list -m github.com/wailsapp/wails/v2 | cut -d' ' -f2)
 
       - name: Install Linux dependencies
         run: |
@@ -74,11 +69,12 @@ jobs:
             libwebkit2gtk-4.1-dev \
             pkg-config
 
+      - name: Install Wails CLI
+        run: go install -tags gtk3 github.com/wailsapp/wails/v3/cmd/wails3@$(go list -m github.com/wailsapp/wails/v3 | cut -d' ' -f2)
+
       - name: Build
         run: |
-          REVISION=$(git rev-parse --short HEAD)
-          MODIFIED=$(git diff --quiet && echo false || echo true)
-          wails build -tags webkit2_41 -platform linux/arm64 -ldflags "-X github.com/rhemvi/omaclip/foundation/vcs.Revision=${REVISION} -X github.com/rhemvi/omaclip/foundation/vcs.Modified=${MODIFIED}"
+          wails3 task linux:build ARCH=arm64
 
       - name: Upload artifact
         uses: actions/upload-artifact@v7
@@ -94,7 +90,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v6
         with:
-          go-version: "1.26"
+          go-version: "1.27.5"
 
       - name: Set up Node
         uses: actions/setup-node@v6
@@ -104,13 +100,11 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
 
       - name: Install Wails CLI
-        run: go install github.com/wailsapp/wails/v2/cmd/wails@$(go list -m github.com/wailsapp/wails/v2 | cut -d' ' -f2)
+        run: go install github.com/wailsapp/wails/v3/cmd/wails3@$(go list -m github.com/wailsapp/wails/v3 | cut -d' ' -f2)
 
       - name: Build
         run: |
-          REVISION=$(git rev-parse --short HEAD)
-          MODIFIED=$(git diff --quiet && echo false || echo true)
-          wails build -platform darwin/amd64 -ldflags "-X github.com/rhemvi/omaclip/foundation/vcs.Revision=${REVISION} -X github.com/rhemvi/omaclip/foundation/vcs.Modified=${MODIFIED}"
+          wails3 task darwin:package ARCH=amd64
 
       - name: Zip .app bundle
         run: cd build/bin && zip -r omaclip-darwin-amd64.zip omaclip.app
@@ -135,7 +129,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v6
         with:
-          go-version: "1.26"
+          go-version: "1.27.5"
 
       - name: Set up Node
         uses: actions/setup-node@v6
@@ -145,13 +139,11 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
 
       - name: Install Wails CLI
-        run: go install github.com/wailsapp/wails/v2/cmd/wails@$(go list -m github.com/wailsapp/wails/v2 | cut -d' ' -f2)
+        run: go install github.com/wailsapp/wails/v3/cmd/wails3@$(go list -m github.com/wailsapp/wails/v3 | cut -d' ' -f2)
 
       - name: Build
         run: |
-          REVISION=$(git rev-parse --short HEAD)
-          MODIFIED=$(git diff --quiet && echo false || echo true)
-          wails build -platform darwin/arm64 -ldflags "-X github.com/rhemvi/omaclip/foundation/vcs.Revision=${REVISION} -X github.com/rhemvi/omaclip/foundation/vcs.Modified=${MODIFIED}"
+          wails3 task darwin:package ARCH=arm64
 
       - name: Zip .app bundle
         run: cd build/bin && zip -r omaclip-darwin-arm64.zip omaclip.app

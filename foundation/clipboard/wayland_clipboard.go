@@ -117,6 +117,9 @@ func (w WaylandClipboard) Watch(ctx context.Context, notify chan<- struct{}) err
 			default:
 			}
 		}
+		if scanner.Err() != nil {
+			_ = cmd.Process.Kill()
+		}
 		_ = cmd.Wait()
 		close(notify)
 	}()
