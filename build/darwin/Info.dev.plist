@@ -10,9 +10,9 @@
     <key>CFBundleIdentifier</key>
     <string>com.rhemvi.omaclip</string>
     <key>CFBundleVersion</key>
-    <string>0.10.0</string>
+    <string>0.11.0</string>
     <key>CFBundleShortVersionString</key>
-    <string>0.10.0</string>
+    <string>0.11.0</string>
     <key>CFBundleGetInfoString</key>
     <string>Secure local clipboard history and peer sync</string>
     <key>CFBundleIconFile</key>

@@ -7,7 +7,7 @@ info:
   description: A clipboard manager with local network sync
   copyright: Copyright 2026 Athanasios Ntavelis
   comments: Secure local clipboard history and peer sync
-  version: 0.10.0
+  version: 0.11.0
 
 dev_mode:
   root_path: .

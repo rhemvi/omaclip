@@ -34,7 +34,7 @@ var papercraftIcon []byte
 
 const appName = "Omaclip"
 const appID = "omaclip"
-const appVersion = "0.10.0"
+const appVersion = "0.11.0"
 
 type appConfig struct {
 	SetupThemedIconOmarchy bool   `conf:"help:prompt to install the Omarchy Papercraft launcher icon and exit"`

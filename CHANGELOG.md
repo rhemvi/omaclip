@@ -7,9 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-25
+
 ### Added
 
-- Added an optional system tray with hide-on-close, start-hidden, and menu actions to show, hide, or quit Omaclip. Its icon follows the Omarchy theme's foreground color.
+- Enable the system tray with `--tray-enable` to keep Omaclip running when you close the window. Add `--tray-start-hidden` to start in the tray. Use the tray menu to show, hide, or quit Omaclip.
+- On Omarchy, the tray icon updates live to match the theme's foreground color. No launcher icon setup is required.
 
 ### Changed
 
@@ -18,12 +21,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated the macOS ARM64 release build to use GitHub's `macos-latest` runner instead of the retired macOS 14 image.
 - Migrated the desktop application, generated bindings, events, and build tooling from Wails v2 to Wails v3.2.0.
 - Kept GTK 3 and WebKit2GTK 4.1 for Linux builds and packages.
-- Updated Go and frontend dependencies to their latest compatible releases.
+- Updated Go dependencies and upgraded Vue to 3.5.48, Pinia to 4.1.1, Vite to 8.4.6, and Tailwind CSS to 4.3.5.
 - Switched builds to Go 1.27.5 and golangci-lint v2.16.0.
 
 ### Fixed
 
-- Report an unavailable mDNS interface once during startup.
+- Fixed duplicate startup errors when the configured mDNS interface is unavailable.
 
 ## [0.10.0] - 2026-09-08
 
