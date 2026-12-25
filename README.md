@@ -242,7 +242,7 @@ trusted LAN.
 
 ## Live Development
 
-Builds use Go 1.28rc1, the release candidate for Go 1.28.
+Builds use Go 1.27.5.
 
 On Linux, install the GTK 3 and WebKit2GTK 4.1 development packages. On Debian or Ubuntu, run
 `sudo apt install build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev`.

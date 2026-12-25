@@ -1,6 +1,6 @@
 module github.com/rhemvi/omaclip
 
-go 1.28rc1
+go 1.27.5
 
 require (
 	github.com/ardanlabs/conf/v3 v3.13.0
