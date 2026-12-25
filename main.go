@@ -34,8 +34,11 @@ type appConfig struct {
 	ConfigPath             string `conf:"help:path to the omaclip config file (default: $HOME/.config/omaclip/config.json)"`
 	CopyHook               string `conf:"help:shell command to run after an item is copied from Omaclip"`
 	Debug                  bool   `conf:"default:false,help:enable debug log level"`
-	Tray                   tray.Config
-	Clipboard              struct {
+	Tray                   struct {
+		Enable      bool `conf:"default:false,help:enable the system tray and hide the window on close"`
+		StartHidden bool `conf:"default:false,help:start with the window hidden when the system tray is enabled"`
+	}
+	Clipboard struct {
 		MaxHistory       int           `conf:"default:50,help:maximum number of clipboard entries to keep in history"`
 		MaxPinned        int           `conf:"default:3,help:maximum number of clipboard items that can be pinned at the top of the list"`
 		MaxPngImageMB    int           `conf:"default:5,help:maximum PNG image size in megabytes to accept into clipboard history"`
@@ -96,7 +99,7 @@ func run() error {
 	}
 	log.Info("application configuration", "config", cfgStr)
 
-	trayEnabled, startHidden := cfg.Tray.Resolve()
+	trayEnabled, startHidden := tray.Resolve(cfg.Tray.Enable, cfg.Tray.StartHidden)
 	if cfg.Tray.Enable && !trayEnabled {
 		log.Warn("system tray unavailable, using normal window behavior")
 	}

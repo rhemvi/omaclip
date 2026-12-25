@@ -11,20 +11,14 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/events"
 )
 
-// Config controls tray integration and initial window visibility.
-type Config struct {
-	Enable      bool `conf:"default:false,help:enable the system tray and hide the window on close"`
-	StartHidden bool `conf:"default:false,help:start with the window hidden when the system tray is enabled"`
-}
-
 // Resolve keeps the window accessible when no tray host is available.
-func (cfg Config) Resolve() (enabled, hidden bool) {
-	return cfg.resolve(available)
+func Resolve(enable, startHidden bool) (enabled, hidden bool) {
+	return resolve(enable, startHidden, available)
 }
 
-func (cfg Config) resolve(available func() bool) (enabled, hidden bool) {
-	enabled = cfg.Enable && available()
-	return enabled, enabled && cfg.StartHidden
+func resolve(enable, startHidden bool, available func() bool) (enabled, hidden bool) {
+	enabled = enable && available()
+	return enabled, enabled && startHidden
 }
 
 // Check for a Linux tray host before hiding the only window.

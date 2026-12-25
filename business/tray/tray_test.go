@@ -5,18 +5,18 @@ import "testing"
 func TestResolve(t *testing.T) {
 	for _, tt := range []struct {
 		name                  string
-		cfg                   Config
+		enable, startHidden   bool
 		host, enabled, hidden bool
 	}{
-		{"defaults", Config{}, true, false, false},
-		{"hidden alone", Config{StartHidden: true}, true, false, false},
-		{"tray only", Config{Enable: true}, true, true, false},
-		{"start in tray", Config{Enable: true, StartHidden: true}, true, true, true},
-		{"missing host", Config{Enable: true, StartHidden: true}, false, false, false},
+		{name: "defaults", host: true},
+		{name: "hidden alone", startHidden: true, host: true},
+		{name: "tray only", enable: true, host: true, enabled: true},
+		{name: "start in tray", enable: true, startHidden: true, host: true, enabled: true, hidden: true},
+		{name: "missing host", enable: true, startHidden: true},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			enabled, hidden := tt.cfg.resolve(func() bool {
-				if !tt.cfg.Enable {
+			enabled, hidden := resolve(tt.enable, tt.startHidden, func() bool {
+				if !tt.enable {
 					t.Fatal("checked tray availability while disabled")
 				}
 				return tt.host
