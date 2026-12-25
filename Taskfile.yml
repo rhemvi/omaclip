@@ -48,15 +48,6 @@ tasks:
         vars:
           BUILD_FLAGS: '{{.GTK_FLAGS}}'
 
-  icon:generate:
-    desc: Render the fallback app icon from the Papercraft template
-    cmds:
-      - |
-        tmp=$(mktemp -d)
-        trap 'rm -rf "$tmp"' EXIT
-        omarchy-theme-set-templates --icons "$OMARCHY_PATH/themes/tokyo-night" "$tmp" build/linux
-        rsvg-convert "$tmp/omaclip.svg" -o build/appicon.png
-
   app:build:
     desc: Build the production application
     deps: [wails:install]
