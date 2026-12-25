@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Added an optional system tray with hide-on-close, start-hidden, and menu actions to show, hide, or quit Omaclip.
+
 ### Changed
 
 - Updated the macOS ARM64 release build to use GitHub's `macos-latest` runner instead of the retired macOS 14 image.

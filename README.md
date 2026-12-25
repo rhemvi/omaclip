@@ -110,6 +110,28 @@ window at the cursor location.
 Omaclip can be configured via CLI flags or environment variables. Run
 `omaclip --help` to see all options.
 
+### System tray
+
+By default, Omaclip opens in a window and exits when you close it.
+Run `omaclip --tray-enable` to hide the window on close and keep clipboard
+monitoring and any enabled sync running in the background.
+
+To launch directly into the tray, use both options together.
+
+```sh
+omaclip --tray-enable --start-hidden
+```
+
+The equivalent environment variables are `OMACLIP_TRAY_ENABLE=true` and
+`OMACLIP_START_HIDDEN=true`. Both default to false. Start hidden only takes
+effect with the tray enabled.
+
+Click the icon to toggle the window on desktops that support direct clicks.
+The tray menu lets you show or hide the window and **Quit Omaclip** to exit.
+On Linux, start Omaclip after your tray host (for example, Waybar with the
+tray module enabled). If no host is detected at startup, Omaclip opens
+normally and exits on close.
+
 ### Passphrase
 
 On first launch, omaclip will prompt for a passphrase used to secure peer

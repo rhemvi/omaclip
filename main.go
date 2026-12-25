@@ -28,6 +28,8 @@ type appConfig struct {
 	ConfigPath     string `conf:"help:path to the omaclip config file (default: $HOME/.config/omaclip/config.json)"`
 	CopyHook       string `conf:"help:shell command to run after an item is copied from Omaclip"`
 	Debug          bool   `conf:"default:false,help:enable debug log level"`
+	TrayEnable     bool   `conf:"default:false,help:enable the system tray and hide the window on close"`
+	StartHidden    bool   `conf:"default:false,help:start with the window hidden when the system tray is enabled"`
 	Clipboard      struct {
 		MaxHistory       int           `conf:"default:50,help:maximum number of clipboard entries to keep in history"`
 		MaxPinned        int           `conf:"default:3,help:maximum number of clipboard items that can be pinned at the top of the list"`
@@ -85,6 +87,11 @@ func run() error {
 	}
 	log.Info("application configuration", "config", cfgStr)
 
+	trayEnabled, startHidden := cfg.trayOptions(trayAvailable)
+	if cfg.TrayEnable && !trayEnabled {
+		log.Warn("system tray unavailable, using normal window behavior")
+	}
+
 	wailsApp := application.New(application.Options{
 		Name:        "omaclip",
 		Description: "A clipboard manager with local network sync",
@@ -92,7 +99,7 @@ func run() error {
 			Handler: application.AssetFileServerFS(assets),
 		},
 		Mac: application.MacOptions{
-			ApplicationShouldTerminateAfterLastWindowClosed: true,
+			ApplicationShouldTerminateAfterLastWindowClosed: !trayEnabled,
 		},
 	})
 
@@ -115,8 +122,9 @@ func run() error {
 	})
 
 	wailsApp.RegisterService(application.NewService(service))
-	wailsApp.Window.NewWithOptions(application.WebviewWindowOptions{
+	window := wailsApp.Window.NewWithOptions(application.WebviewWindowOptions{
 		Name:             "main",
+		Hidden:           startHidden,
 		Title:            "omaclip",
 		Width:            1024,
 		Height:           768,
@@ -126,6 +134,10 @@ func run() error {
 			WebviewGpuPolicy: application.WebviewGpuPolicyNever,
 		},
 	})
+
+	if trayEnabled {
+		setupTray(wailsApp, window)
+	}
 
 	if err := wailsApp.Run(); err != nil {
 		return err
