@@ -100,6 +100,19 @@ curl -fsSL https://github.com/rhemvi/omaclip/releases/latest/download/omaclip-da
 sudo install -m 755 omaclip /usr/local/bin/omaclip
 ```
 
+## Omarchy launcher icon
+
+To make the launcher icon follow your Omarchy theme, run this once as your
+regular user after installing Omaclip (including via the AUR):
+
+```bash
+omaclip --setup-themed-icon-omarchy
+```
+
+The command asks before installing the bundled template at
+`~/.config/omarchy/icons/papercraft/omaclip.svg.tpl`. Press Enter to cancel.
+It preserves existing icons and exits without launching the app.
+
 ## Omarchy shell plugin
 
 Omarchy users can install the [Omarchy Omaclip QML plugin](https://github.com/rhemvi/omarchy-omaclip)
@@ -213,6 +226,9 @@ omaclip --sync-server-port=36742 \
 The tray is off by default. Run `omaclip --tray-enable` to keep Omaclip running
 when you close the window. Add `--tray-start-hidden` to start in the tray.
 Choose **Quit Omaclip** from the tray menu to exit.
+
+The tray icon updates live to match the foreground color of your Omarchy theme.
+No restart or launcher icon setup is required.
 
 ## Firewall configuration
 
