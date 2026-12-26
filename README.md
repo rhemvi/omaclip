@@ -25,6 +25,12 @@ hot-reloading its color scheme the moment your OS theme changes.
 - Optional mDNS interface binding for multi-NIC setups
 - Manual peer configuration and fixed sync server port for VPN/routed networks
 
+## Documentation
+
+[Read the docs →](https://rhemvi.github.io/omaclip-docs/)
+
+Everything you need to get started with Omaclip.
+
 ## Installation
 
 ### Option 1 — AUR (recommended for Arch / Omarchy)

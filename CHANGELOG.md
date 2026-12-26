@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Added a link to the [Omaclip documentation](https://rhemvi.github.io/omaclip-docs/) in the README.
+
 ## [0.11.0] - 2026-12-25
 
 ### Added
