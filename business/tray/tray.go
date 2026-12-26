@@ -6,6 +6,8 @@ import (
 	"runtime"
 	"time"
 
+	"github.com/rhemvi/omaclip/business/window"
+
 	"github.com/godbus/dbus/v5"
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
@@ -43,23 +45,15 @@ func available() bool {
 }
 
 // Setup installs the tray and returns a callback for theme foreground changes.
-func Setup(app *application.App, window *application.WebviewWindow, appName string, fallback, maskPNG []byte) func(string) {
-	show := func() {
-		window.Show()
-		if window.IsMinimised() {
-			window.UnMinimise()
-		}
-		window.Focus()
-	}
-
-	window.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) {
+func Setup(app *application.App, win *application.WebviewWindow, controller *window.Controller, appName string, fallback, maskPNG []byte) func(string) {
+	win.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) {
 		e.Cancel()
-		window.Hide()
+		controller.Hide()
 	})
 
 	menu := app.NewMenu()
-	menu.Add("Show " + appName).OnClick(func(*application.Context) { show() })
-	menu.Add("Hide " + appName).OnClick(func(*application.Context) { window.Hide() })
+	menu.Add("Show " + appName).OnClick(func(*application.Context) { controller.Show() })
+	menu.Add("Hide " + appName).OnClick(func(*application.Context) { controller.Hide() })
 	menu.AddSeparator()
 	menu.Add("Quit " + appName).OnClick(func(*application.Context) { app.Quit() })
 
@@ -71,12 +65,6 @@ func Setup(app *application.App, window *application.WebviewWindow, appName stri
 		tray.SetTooltip(appName)
 	}
 	tray.SetMenu(menu)
-	tray.OnClick(func() {
-		if window.IsVisible() && !window.IsMinimised() {
-			window.Hide()
-			return
-		}
-		show()
-	})
+	tray.OnClick(controller.Toggle)
 	return iconUpdater(fallback, maskPNG, func(data []byte) { tray.SetIcon(data) })
 }

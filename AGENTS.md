@@ -59,7 +59,9 @@ A Wails desktop clipboard manager that tracks clipboard history and syncs across
 
 ## App Behavior
 
-- Normal window by default, optional Wails system tray with hide-on-close and start-hidden support
+- Wails single instance per desktop session (`com.rhemvi.omaclip`), independent of tray mode. Without a Linux D-Bus session bus Wails falls back to independent launches.
+- Resolve mutually exclusive window flags before `application.New`. Forward only the action in `AdditionalData`. A repeat launch defaults to show and focus. A first `--hide` exits before starting services. Explicit show and toggle override tray startup visibility.
+- Hiding keeps the app running. Closing quits unless the optional tray is enabled and available, in which case closing hides the window.
 - No global hotkey yet
 - Wails events: `clipboard:new`, `remote:updated`, `theme:loaded`
 
@@ -72,7 +74,8 @@ A Wails desktop clipboard manager that tracks clipboard history and syncs across
 - `business/passphrase/` — thread-safe passphrase store + validation
 - `business/sync/` — HTTPS server wrapper
 - `business/peersclipsync/` — periodic fetcher of remote peer clipboards
-- `business/tray/` — system tray availability, menu actions, and window visibility
+- `business/tray/` — system tray availability, menu actions and hide-on-close
+- `business/window/` — shared tray and single-instance controller. Queue commands until `WindowRuntimeReady` and execute them on the Wails main thread.
 - `business/theme/` — Omarchy theme loader and file watcher
 - `foundation/clipboard/` — platform clipboard backends (Wayland + Wails runtime)
 - `foundation/config/` — JSON config file read/write
@@ -86,6 +89,9 @@ All configurable via environment variables (`OMACLIP_<FLAG>`) or command-line ar
 
 | Flag | Default | Description |
 |------|---------|-------------|
+| `OMACLIP_SHOW` | `false` | Show or restore and focus the window |
+| `OMACLIP_HIDE` | `false` | Hide the existing window |
+| `OMACLIP_TOGGLE` | `false` | Hide a visible window or show and focus it otherwise |
 | `OMACLIP_TRAY_ENABLE` | `false` | Enable the system tray and hide on close |
 | `OMACLIP_TRAY_START_HIDDEN` | `false` | Start hidden when the tray is enabled and available |
 | `OMACLIP_DEBUG` | `false` | Enable debug-level logging |
