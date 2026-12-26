@@ -125,6 +125,41 @@ window at the cursor location.
 Omaclip can be configured via CLI flags or environment variables. Run
 `omaclip --help` to see all options.
 
+### Single instance and window controls
+
+Omaclip runs once per desktop session, with or without the tray. Running
+`omaclip` again brings the existing window to the front, restoring it if
+minimized. The original process keeps its configuration, history, pins and
+peer connections. To change startup settings, quit Omaclip and start it again.
+
+```bash
+omaclip --show
+omaclip --hide
+omaclip --toggle
+```
+
+| Command | Environment variable | Not running | Visible | Hidden or minimized |
+| --- | --- | --- | --- | --- |
+| `omaclip` | — | Normal startup | Focus | Show or restore and focus |
+| `omaclip --show` | `OMACLIP_SHOW` | Start visible | Focus | Show or restore and focus |
+| `omaclip --hide` | `OMACLIP_HIDE` | Exit successfully | Hide | Stay hidden or hide the minimized window |
+| `omaclip --toggle` | `OMACLIP_TOGGLE` | Start visible | Hide | Show or restore and focus |
+
+All three flags default to false. Enable at most one, including via environment
+variables. On first launch, `--show` and `--toggle` override `--tray-start-hidden`.
+Hiding keeps Omaclip running even without a tray. Run `omaclip` to bring it back.
+
+For example, bind Super+V in Hyprland by adding this to your configuration:
+
+```ini
+bind = SUPER, V, exec, omaclip --toggle
+```
+
+On Linux, Wails uses the D-Bus session bus for single-instance enforcement
+and window commands. Launches must share the same session bus. If the bus
+is unavailable, Wails logs a warning and runs without single-instance support.
+A new launch can then start a separate process, and `--hide` simply exits.
+
 ### Passphrase
 
 On first launch, omaclip will prompt for a passphrase used to secure peer
@@ -225,6 +260,8 @@ omaclip --sync-server-port=36742 \
 
 The tray is off by default. Run `omaclip --tray-enable` to keep Omaclip running
 when you close the window. Add `--tray-start-hidden` to start in the tray.
+If no tray host is available, Omaclip opens normally and closing the window
+quits the app.
 Choose **Quit Omaclip** from the tray menu to exit.
 
 The tray icon updates live to match the foreground color of your Omarchy theme.

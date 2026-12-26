@@ -8,16 +8,19 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"runtime"
 	"time"
 
 	"github.com/rhemvi/omaclip/app"
 	"github.com/rhemvi/omaclip/business/theme"
 	"github.com/rhemvi/omaclip/business/tray"
+	"github.com/rhemvi/omaclip/business/window"
 	"github.com/rhemvi/omaclip/foundation/logger"
 	"github.com/rhemvi/omaclip/foundation/vcs"
 
 	"github.com/ardanlabs/conf/v3"
 	"github.com/wailsapp/wails/v3/pkg/application"
+	"github.com/wailsapp/wails/v3/pkg/events"
 )
 
 //go:embed all:frontend/dist
@@ -37,6 +40,9 @@ const appID = "omaclip"
 const appVersion = "0.11.0"
 
 type appConfig struct {
+	Show                   bool   `conf:"default:false,help:show and focus the window"`
+	Hide                   bool   `conf:"default:false,help:hide the window if Omaclip is running"`
+	Toggle                 bool   `conf:"default:false,help:toggle window visibility"`
 	SetupThemedIconOmarchy bool   `conf:"help:prompt to install the Omarchy Papercraft launcher icon and exit"`
 	ThemeColorPath         string `conf:"help:full path to an Omarchy theme colors.toml file; when unset Omarchy 4 and 3 locations are detected automatically"`
 	ConfigPath             string `conf:"help:path to the omaclip config file (default: $HOME/.config/omaclip/config.json)"`
@@ -69,6 +75,37 @@ type appConfig struct {
 	conf.Version
 }
 
+func (cfg appConfig) windowAction() (window.Action, error) {
+	switch {
+	case cfg.Show && cfg.Hide, cfg.Show && cfg.Toggle, cfg.Hide && cfg.Toggle:
+		return "", errors.New("--show, --hide and --toggle are mutually exclusive")
+	case cfg.Hide:
+		return window.Hide, nil
+	case cfg.Toggle:
+		return window.Toggle, nil
+	default:
+		return window.Show, nil
+	}
+}
+
+func (cfg appConfig) startHidden() bool {
+	return cfg.Tray.StartHidden && !cfg.Show && !cfg.Toggle
+}
+
+type mainWindow struct{ *application.WebviewWindow }
+
+// GTK cannot query the minimised state until the initially hidden window is realised.
+func (w mainWindow) State() (visible, minimised bool) {
+	visible = w.IsVisible()
+	if runtime.GOOS == "linux" && !visible {
+		return false, false
+	}
+	return visible, w.IsMinimised()
+}
+
+func (w mainWindow) Show() { w.WebviewWindow.Show() }
+func (w mainWindow) Hide() { w.WebviewWindow.Hide() }
+
 func main() {
 	if err := run(); err != nil {
 		logger.New(slog.LevelInfo).Error("application error", "error", err)
@@ -91,6 +128,11 @@ func run() error {
 		return fmt.Errorf("parsing config: %w", err)
 	}
 
+	action, err := cfg.windowAction()
+	if err != nil {
+		return err
+	}
+
 	if cfg.SetupThemedIconOmarchy {
 		return theme.SetupThemedIconOmarchy(appName, papercraftIcon)
 	}
@@ -101,27 +143,37 @@ func run() error {
 	}
 	log := logger.New(minLevel)
 
-	cfgStr, err := conf.String(&cfg)
-	if err != nil {
-		return fmt.Errorf("building config string: %w", err)
-	}
-	log.Info("application configuration", "config", cfgStr)
-
-	trayEnabled, startHidden := tray.Resolve(cfg.Tray.Enable, cfg.Tray.StartHidden)
-	if cfg.Tray.Enable && !trayEnabled {
-		log.Warn("system tray unavailable, using normal window behavior")
-	}
-
+	controller := window.New(application.InvokeAsync)
 	wailsApp := application.New(application.Options{
 		Name:        appID,
 		Description: "A clipboard manager with local network sync",
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),
 		},
-		Mac: application.MacOptions{
-			ApplicationShouldTerminateAfterLastWindowClosed: !trayEnabled,
+		SingleInstance: &application.SingleInstanceOptions{
+			UniqueID:       "com.rhemvi.omaclip",
+			ExitCode:       0,
+			AdditionalData: map[string]string{"action": string(action)},
+			OnSecondInstanceLaunch: func(data application.SecondInstanceData) {
+				controller.Dispatch(window.Action(data.AdditionalData["action"]))
+			},
 		},
 	})
+
+	if action == window.Hide {
+		return nil
+	}
+
+	cfgStr, err := conf.String(&cfg)
+	if err != nil {
+		return fmt.Errorf("building config string: %w", err)
+	}
+	log.Info("application configuration", "config", cfgStr)
+
+	trayEnabled, startHidden := tray.Resolve(cfg.Tray.Enable, cfg.startHidden())
+	if cfg.Tray.Enable && !trayEnabled {
+		log.Warn("system tray unavailable, using normal window behavior")
+	}
 
 	service := app.NewApp(wailsApp, log, app.Config{
 		MaxHistory:                   cfg.Clipboard.MaxHistory,
@@ -142,7 +194,7 @@ func run() error {
 	})
 
 	wailsApp.RegisterService(application.NewService(service))
-	window := wailsApp.Window.NewWithOptions(application.WebviewWindowOptions{
+	win := wailsApp.Window.NewWithOptions(application.WebviewWindowOptions{
 		Name:             "main",
 		Hidden:           startHidden,
 		Title:            appID,
@@ -155,8 +207,16 @@ func run() error {
 		},
 	})
 
+	win.OnWindowEvent(events.Common.WindowRuntimeReady, func(*application.WindowEvent) {
+		controller.Attach(mainWindow{win})
+	})
 	if trayEnabled {
-		service.OnForegroundChange = tray.Setup(wailsApp, window, appName, appIcon, trayMask)
+		service.OnForegroundChange = tray.Setup(wailsApp, win, controller, appName, appIcon, trayMask)
+	} else if runtime.GOOS == "darwin" {
+		win.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) {
+			e.Cancel()
+			wailsApp.Quit()
+		})
 	}
 
 	if err := wailsApp.Run(); err != nil {
