@@ -44,8 +44,8 @@ yay -S omaclip-bin
 The install script detects your OS, architecture, and package manager,
 installs the required dependencies, and places the binary in `/usr/local/bin`.
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/rhemvi/omaclip/master/install.sh | bash
+```sh
+curl -fsSL https://raw.githubusercontent.com/rhemvi/omaclip/master/install.sh | sh
 ```
 
 ### Option 3 — Manual installation

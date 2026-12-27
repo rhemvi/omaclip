@@ -1,5 +1,5 @@
-#!/usr/bin/env bash
-set -euo pipefail
+#!/bin/sh
+set -eu
 
 REPO="rhemvi/omaclip"
 BINARY="omaclip"
@@ -50,9 +50,7 @@ detect_clipboard_pkg() {
 
 # Install runtime dependencies (Linux only)
 install_deps_linux() {
-  local clip_backend
   clip_backend="$(detect_clipboard_pkg)"
-
   case "${clip_backend}" in
     wayland) CLIP_PKGS="wl-clipboard" ;;
     x11)     CLIP_PKGS="xclip" ;;
@@ -61,25 +59,25 @@ install_deps_linux() {
 
   echo "Detected display server: ${clip_backend}"
 
-  if command -v apt-get &>/dev/null; then
+  if command -v apt-get >/dev/null 2>&1; then
     echo "Installing dependencies via apt..."
     sudo apt-get install -y libgtk-4-1 libwebkitgtk-6.0-4 ${CLIP_PKGS}
-  elif command -v pacman &>/dev/null; then
+  elif command -v pacman >/dev/null 2>&1; then
     echo "Installing dependencies via pacman..."
     sudo pacman -S --needed --noconfirm gtk4 webkitgtk-6.0 ${CLIP_PKGS}
-  elif command -v apk &>/dev/null; then
+  elif command -v apk >/dev/null 2>&1; then
     echo "Installing dependencies via apk (Alpine)..."
     sudo apk add --no-cache gtk4.0 webkit2gtk-6.0 ${CLIP_PKGS}
-  elif command -v rpm-ostree &>/dev/null; then
+  elif command -v rpm-ostree >/dev/null 2>&1; then
     echo "Installing dependencies via rpm-ostree (Fedora Atomic)..."
     sudo rpm-ostree install -y --idempotent --allow-inactive --apply-live gtk4 webkitgtk6.0 ${CLIP_PKGS}
-  elif command -v dnf &>/dev/null; then
+  elif command -v dnf >/dev/null 2>&1; then
     echo "Installing dependencies via dnf..."
     sudo dnf install -y gtk4 webkitgtk6.0 ${CLIP_PKGS}
-  elif command -v xbps-install &>/dev/null; then
+  elif command -v xbps-install >/dev/null 2>&1; then
     echo "Installing dependencies via xbps (Void Linux)..."
     sudo xbps-install -Sy gtk4 libwebkitgtk60 ${CLIP_PKGS}
-  elif command -v zypper &>/dev/null; then
+  elif command -v zypper >/dev/null 2>&1; then
     echo "Installing dependencies via zypper..."
     sudo zypper install -y libgtk-4-1 libwebkitgtk-6_0-4 ${CLIP_PKGS}
   else
@@ -102,9 +100,9 @@ DOWNLOAD_URL="https://github.com/${REPO}/releases/latest/download/${ASSET_NAME}"
 TMP_FILE="$(mktemp)"
 
 download() {
-  if command -v curl &>/dev/null; then
+  if command -v curl >/dev/null 2>&1; then
     curl -fsSL "$1" -o "$2"
-  elif command -v wget &>/dev/null; then
+  elif command -v wget >/dev/null 2>&1; then
     wget -qO "$2" "$1"
   else
     echo "Neither curl nor wget found. Please install one and retry."

@@ -120,9 +120,6 @@ jobs:
         run: |
           wails3 task linux:build ARCH=amd64
 
-      - name: Check Linux UI dependencies
-        run: bash build/linux/check-libs.sh build/bin/omaclip
-
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:

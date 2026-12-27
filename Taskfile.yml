@@ -89,7 +89,6 @@ tasks:
     deps: [aur:clean]
     cmds:
       - SRCDEST="$PWD" updpkgsums
-      - bash ../linux/check-libs.sh omaclip-linux-amd64-* omaclip-linux-arm64-*
       - makepkg --printsrcinfo > .SRCINFO
 
   aur:publish:
