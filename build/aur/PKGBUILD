@@ -1,11 +1,11 @@
 pkgname=omaclip-bin
-pkgver=0.11.0
-pkgrel=2
+pkgver=0.12.0
+pkgrel=1
 pkgdesc="Desktop clipboard manager with secure mesh sync — peers auto-discover and share clipboards across your local network"
 arch=('x86_64' 'aarch64')
 url="https://github.com/rhemvi/omaclip"
 license=('MIT')
-depends=('gtk3' 'webkit2gtk-4.1')
+depends=('gtk4' 'webkitgtk-6.0')
 optdepends=(
   'wl-clipboard: Wayland clipboard support'
   'xclip: X11 clipboard support'

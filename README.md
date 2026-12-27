@@ -44,7 +44,7 @@ yay -S omaclip-bin
 The install script detects your OS, architecture, and package manager,
 installs the required dependencies, and places the binary in `/usr/local/bin`.
 
-```bash
+```sh
 curl -fsSL https://raw.githubusercontent.com/rhemvi/omaclip/master/install.sh | sh
 ```
 
@@ -58,7 +58,7 @@ the binary.
 ##### Debian / Ubuntu
 
 ```bash
-sudo apt install libgtk-3-0 libwebkit2gtk-4.1-0 xclip
+sudo apt install libgtk-4-1 libwebkitgtk-6.0-4 xclip
 curl -fsSL https://github.com/rhemvi/omaclip/releases/latest/download/omaclip-linux-amd64 -o omaclip
 sudo install -m 755 omaclip /usr/local/bin/omaclip
 ```
@@ -66,7 +66,7 @@ sudo install -m 755 omaclip /usr/local/bin/omaclip
 ##### Arch Linux
 
 ```bash
-sudo pacman -S --needed gtk3 webkit2gtk-4.1 wl-clipboard
+sudo pacman -S --needed gtk4 webkitgtk-6.0 wl-clipboard
 curl -fsSL https://github.com/rhemvi/omaclip/releases/latest/download/omaclip-linux-amd64 -o omaclip
 sudo install -m 755 omaclip /usr/local/bin/omaclip
 ```
@@ -74,7 +74,7 @@ sudo install -m 755 omaclip /usr/local/bin/omaclip
 ##### Fedora / RHEL
 
 ```bash
-sudo dnf install gtk3 webkit2gtk4.1 wl-clipboard
+sudo dnf install gtk4 webkitgtk6.0 wl-clipboard
 curl -fsSL https://github.com/rhemvi/omaclip/releases/latest/download/omaclip-linux-amd64 -o omaclip
 sudo install -m 755 omaclip /usr/local/bin/omaclip
 ```
@@ -82,7 +82,7 @@ sudo install -m 755 omaclip /usr/local/bin/omaclip
 ##### openSUSE
 
 ```bash
-sudo zypper install libgtk-3-0 libwebkit2gtk-4_1-0 xclip
+sudo zypper install libgtk-4-1 libwebkitgtk-6_0-4 xclip
 curl -fsSL https://github.com/rhemvi/omaclip/releases/latest/download/omaclip-linux-amd64 -o omaclip
 sudo install -m 755 omaclip /usr/local/bin/omaclip
 ```
@@ -274,10 +274,10 @@ trusted LAN.
 
 Builds use Go 1.27.5.
 
-On Linux, install the GTK 3 and WebKit2GTK 4.1 development packages. On Debian or Ubuntu, run
-`sudo apt install build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev`.
-The tasks select the Wails GTK 3 backend. For direct Go commands on Linux, use
-`go test -tags gtk3 ./...` and `go build -tags production,gtk3`.
+On Linux, Wails uses GTK 4 and WebKitGTK 6.0 by default. On Debian or Ubuntu, run
+`sudo apt install build-essential pkg-config libgtk-4-dev libwebkitgtk-6.0-dev`.
+On Arch Linux, install `base-devel`, `gtk4`, and `webkitgtk-6.0`.
+Run `go test ./...` to test without any toolkit-specific build tags.
 
 Run `task app:dev` in the project directory to install the pinned Wails CLI and start development mode.
 This will run a Vite development server that will provide very fast hot reload
