@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Added a link to the [Omaclip documentation](https://rhemvi.github.io/omaclip-docs/) in the README.
 
+### Changed
+
+- Linux builds now require GTK 4 and WebKitGTK 6.0 instead of GTK 3 and WebKit2GTK 4.1.
+
 ## [0.11.0] - 2026-12-25
 
 ### Added

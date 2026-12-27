@@ -13,7 +13,7 @@ tasks:
           BUILD_FLAGS: '{{.BUILD_FLAGS}}'
           DEV: '{{.DEV}}'
     vars:
-      BUILD_FLAGS: '-tags gtk3{{if ne .DEV "true"}},production{{end}}'
+      BUILD_FLAGS: '{{if ne .DEV "true"}}-tags production{{end}}'
       REVISION:
         sh: git rev-parse --short HEAD
       MODIFIED:
